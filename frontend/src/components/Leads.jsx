@@ -30,7 +30,9 @@ function Leads() {
     leadName: '',
     leadEmail: '',
     phone: '',
-    isVerified: false
+    isVerified: false,
+    source: '',
+    companySize: '',
   });
 
   useEffect(() => {
@@ -64,7 +66,7 @@ function Leads() {
       
       setShowModal(false);
       setEditingLead(null);
-      setFormData({ leadName: '', leadEmail: '', phone: '', isVerified: false });
+      setFormData({ leadName: '', leadEmail: '', phone: '', isVerified: false, source: '', companySize: '' });
       fetchLeads();
     } catch (error) {
       toast.error(error.response?.data || 'Failed to save lead');
@@ -77,7 +79,9 @@ function Leads() {
       leadName: lead.leadName,
       leadEmail: lead.leadEmail,
       phone: lead.phone || '',
-      isVerified: lead.isVerified
+      isVerified: lead.isVerified,
+      source: lead.source || '',
+      companySize: lead.companySize != null ? String(lead.companySize) : '',
     });
     setShowModal(true);
   };
@@ -257,6 +261,7 @@ function Leads() {
                   <th className="table-head">Lead</th>
                   <th className="table-head">Contact</th>
                   <th className="table-head">Status</th>
+                  <th className="table-head">Score</th>
                   <th className="table-head">Member</th>
                   <th className="table-head">Created</th>
                   <th className="table-head">Actions</th>
@@ -314,6 +319,12 @@ function Leads() {
                           </>
                         )}
                       </button>
+                    </td>
+                    <td className="table-cell">
+                      <div className="text-sm">
+                        <div className="font-medium text-text">{lead.score ?? 0}</div>
+                        <div className="text-xs text-gray-500">{lead.qualityLabel || 'Cold'}</div>
+                      </div>
                     </td>
                     <td className="table-cell">
                       <span className="text-sm text-gray-600">{lead.memberName}</span>
@@ -405,6 +416,35 @@ function Leads() {
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="input"
                     placeholder="Enter phone number"
+                  />
+                </div>
+
+                <div>
+                  <label className="label">Source</label>
+                  <select
+                    name="source"
+                    value={formData.source}
+                    onChange={(e) => setFormData({ ...formData, source: e.target.value })}
+                    className="input"
+                  >
+                    <option value="">Select source</option>
+                    <option value="Website">Website</option>
+                    <option value="Referral">Referral</option>
+                    <option value="Campaign">Campaign</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="label">Company Size</label>
+                  <input
+                    type="number"
+                    name="companySize"
+                    value={formData.companySize}
+                    onChange={(e) => setFormData({ ...formData, companySize: e.target.value })}
+                    className="input"
+                    placeholder="Number of employees"
+                    min="0"
                   />
                 </div>
                 

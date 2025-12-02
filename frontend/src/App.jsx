@@ -16,6 +16,9 @@ import Layout from './components/Layout.jsx';
 import CRMLandingPage from './components/Landing.jsx';
 import RbacDashboard from './components/RbacDashboard.jsx';
 import RoleBasedRoute from './components/RoleBasedRoute.jsx';
+import Workflows from './components/Workflows.jsx';
+import Analytics from './components/Analytics.jsx';
+import Tickets from './components/Tickets.jsx';
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -153,6 +156,36 @@ const router = createBrowserRouter([
       <RoleBasedRoute requiredPermission="MANAGE_ROLES">
         <Layout>
           <RbacDashboard />
+        </Layout>
+      </RoleBasedRoute>
+    )
+  },
+  {
+    path: "/workflows",
+    element: (
+      <RoleBasedRoute requiredPermission="MANAGE_WORKFLOW">
+        <Layout>
+          <Workflows />
+        </Layout>
+      </RoleBasedRoute>
+    )
+  },
+  {
+    path: "/analytics",
+    element: (
+      <RoleBasedRoute requiredPermission="VIEW_ANALYTICS">
+        <Layout>
+          <Analytics />
+        </Layout>
+      </RoleBasedRoute>
+    )
+  },
+  {
+    path: "/tickets",
+    element: (
+      <RoleBasedRoute requiredPermission="ASSIGN_TICKET">
+        <Layout>
+          <Tickets />
         </Layout>
       </RoleBasedRoute>
     )

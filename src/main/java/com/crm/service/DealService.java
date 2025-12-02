@@ -1,16 +1,19 @@
 package com.crm.service;
 
 import com.crm.dto.DealDto;
+import com.crm.entity.Account;
+import com.crm.entity.Activity;
+import com.crm.entity.Contact;
 import com.crm.entity.Deal;
 import com.crm.entity.Member;
 import com.crm.entity.Organization;
-import com.crm.entity.Account;
-import com.crm.entity.Contact;
+import com.crm.entity.workflow.WorkflowEnums.WorkflowEventType;
+import com.crm.repository.AccountRepository;
+import com.crm.repository.ActivityRepository;
+import com.crm.repository.ContactRepository;
 import com.crm.repository.DealRepository;
 import com.crm.repository.MemberRepository;
 import com.crm.repository.OrganizationRepository;
-import com.crm.repository.AccountRepository;
-import com.crm.repository.ContactRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +42,12 @@ public class DealService {
     
     @Autowired
     private ContactRepository contactRepository;
+
+    @Autowired
+    private ActivityRepository activityRepository;
+
+    @Autowired
+    private WorkflowExecutionEngine workflowExecutionEngine;
     
     public DealDto createDeal(DealDto dealDto) {
         // Validate that orgId and memberId are provided (auto-populated by controller)
@@ -196,6 +205,8 @@ public class DealService {
     public DealDto updateDeal(Long dealId, DealDto dealDto) {
         Deal deal = dealRepository.findById(dealId)
                 .orElseThrow(() -> new RuntimeException("Deal not found"));
+
+        String oldStage = deal.getDealStage();
         
         deal.setDealName(dealDto.getDealName());
         deal.setDescription(dealDto.getDescription());
@@ -218,6 +229,46 @@ public class DealService {
         }
         
         Deal savedDeal = dealRepository.save(deal);
+
+        boolean stageChanged = oldStage != null && dealDto.getDealStage() != null
+                && !oldStage.equals(dealDto.getDealStage());
+
+        if (stageChanged) {
+            // Auto-log activity: Deal stage changed
+            Activity activity = new Activity();
+            activity.setActivityType("System");
+            activity.setSubject("Deal stage changed");
+            activity.setDescription("Deal '" + savedDeal.getDealName() + "' moved from "
+                    + oldStage + " to " + savedDeal.getDealStage() + ".");
+            activity.setOrganization(savedDeal.getOrganization());
+            activity.setMember(savedDeal.getMember());
+            activity.setDeal(savedDeal);
+            activityRepository.save(activity);
+
+            // Trigger workflow events: DEAL_STAGE_CHANGED
+            Map<String, Object> data = new HashMap<>();
+            data.put("dealId", savedDeal.getDealId());
+            data.put("oldStage", oldStage);
+            data.put("newStage", savedDeal.getDealStage());
+            data.put("dealValue", savedDeal.getDealValue());
+
+            Long orgId = savedDeal.getOrganization() != null ? savedDeal.getOrganization().getOrgId() : null;
+            Long memberId = savedDeal.getMember() != null ? savedDeal.getMember().getMemberId() : null;
+
+            if (orgId != null) {
+                WorkflowExecutionEngine.WorkflowEventContext ctx =
+                        new WorkflowExecutionEngine.WorkflowEventContext(
+                                orgId,
+                                memberId,
+                                WorkflowEventType.DEAL_STAGE_CHANGED,
+                                "DEAL",
+                                savedDeal.getDealId(),
+                                data
+                        );
+                workflowExecutionEngine.handleEvent(ctx);
+            }
+        }
+
         return convertToDto(savedDeal);
     }
     

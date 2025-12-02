@@ -72,15 +72,18 @@ public class AuthController {
                 return ResponseEntity.badRequest().body("Password is required");
             }
             
-            // Validate email format
-            String email = loginRequest.getEmail().trim();
+            // Normalize email (trim + lowercase) and validate format
+            String email = loginRequest.getEmail().trim().toLowerCase();
             if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
                 logger.warn("Login failed: Invalid email format for: {}", email);
                 return ResponseEntity.badRequest().body("Email must be valid");
             }
-            
-            logger.info("Request validation passed, proceeding with authentication...");
-            
+
+            // set normalized email back into request DTO so downstream services use the normalized value
+            loginRequest.setEmail(email);
+
+            logger.info("Request validation passed, proceeding with authentication for normalized email: {}", email);
+
             try {
                 JwtResponse jwtResponse = simpleAuthService.authenticateUser(loginRequest);
                 logger.info("Login successful for email: {}", loginRequest.getEmail());
@@ -146,7 +149,7 @@ public class AuthController {
             memberDto.setPassword(request.getAdminPassword());
             memberDto.setOrgId(createdOrg.getOrgId());
             memberDto.setRoleId(adminRoleId);
-            MemberDto createdMember = memberService.createMember(memberDto);
+            memberService.createMember(memberDto);
             
             return ResponseEntity.ok("Organization and admin user created successfully");
         } catch (Exception e) {

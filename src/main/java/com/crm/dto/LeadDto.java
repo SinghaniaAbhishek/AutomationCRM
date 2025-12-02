@@ -25,6 +25,14 @@ public class LeadDto {
     private String phone;
     
     private Boolean isVerified;
+
+    private String source;
+
+    private Integer companySize;
+
+    private Integer score;
+
+    private String qualityLabel;
     
     private Long orgId;
     
@@ -42,12 +50,17 @@ public class LeadDto {
     public LeadDto() {}
     
     public LeadDto(Long leadId, String leadName, String leadEmail, String phone, Boolean isVerified,
+                  String source, Integer companySize, Integer score, String qualityLabel,
                   Long orgId, Long memberId, String memberName, OffsetDateTime createdAt, OffsetDateTime updatedAt) {
         this.leadId = leadId;
         this.leadName = leadName;
         this.leadEmail = leadEmail;
         this.phone = phone;
         this.isVerified = isVerified;
+        this.source = source;
+        this.companySize = companySize;
+        this.score = score;
+        this.qualityLabel = qualityLabel;
         this.orgId = orgId;
         this.memberId = memberId;
         this.memberName = memberName;
@@ -94,6 +107,38 @@ public class LeadDto {
     
     public void setIsVerified(Boolean isVerified) {
         this.isVerified = isVerified;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public Integer getCompanySize() {
+        return companySize;
+    }
+
+    public void setCompanySize(Integer companySize) {
+        this.companySize = companySize;
+    }
+
+    public Integer getScore() {
+        return score;
+    }
+
+    public void setScore(Integer score) {
+        this.score = score;
+    }
+
+    public String getQualityLabel() {
+        return qualityLabel;
+    }
+
+    public void setQualityLabel(String qualityLabel) {
+        this.qualityLabel = qualityLabel;
     }
     
     public Long getOrgId() {

@@ -1,9 +1,12 @@
 package com.crm.service;
 
 import com.crm.dto.LeadDto;
+import com.crm.entity.Activity;
 import com.crm.entity.Lead;
 import com.crm.entity.Member;
 import com.crm.entity.Organization;
+import com.crm.entity.workflow.WorkflowEnums.WorkflowEventType;
+import com.crm.repository.ActivityRepository;
 import com.crm.repository.LeadRepository;
 import com.crm.repository.MemberRepository;
 import com.crm.repository.OrganizationRepository;
@@ -28,6 +31,15 @@ public class LeadService {
     
     @Autowired
     private MemberRepository memberRepository;
+
+    @Autowired
+    private ActivityRepository activityRepository;
+
+    @Autowired
+    private WorkflowExecutionEngine workflowExecutionEngine;
+
+    @Autowired
+    private LeadScoringService leadScoringService;
     
     @Transactional
     public LeadDto createLead(LeadDto leadDto) {
@@ -54,6 +66,39 @@ public class LeadService {
         lead.setMember(member);
         
         Lead savedLead = leadRepository.save(lead);
+
+        // Recalculate lead score
+        leadScoringService.recalculateScore(savedLead);
+
+        // Auto-log activity: Lead created
+        Activity activity = new Activity();
+        activity.setActivityType("System");
+        activity.setSubject("Lead created");
+        activity.setDescription("Lead '" + savedLead.getLeadName() + "' created.");
+        activity.setOrganization(organization);
+        activity.setMember(member);
+        activity.setLead(savedLead);
+        activityRepository.save(activity);
+
+        // Trigger workflow events: LEAD_CREATED
+        Map<String, Object> data = new HashMap<>();
+        data.put("leadId", savedLead.getLeadId());
+        data.put("leadName", savedLead.getLeadName());
+        data.put("leadEmail", savedLead.getLeadEmail());
+        data.put("phone", savedLead.getPhone());
+        data.put("isVerified", savedLead.getIsVerified());
+
+        WorkflowExecutionEngine.WorkflowEventContext ctx =
+                new WorkflowExecutionEngine.WorkflowEventContext(
+                        organization.getOrgId(),
+                        member.getMemberId(),
+                        WorkflowEventType.LEAD_CREATED,
+                        "LEAD",
+                        savedLead.getLeadId(),
+                        data
+                );
+        workflowExecutionEngine.handleEvent(ctx);
+
         return convertToDto(savedLead);
     }
     
@@ -102,6 +147,29 @@ public class LeadService {
         }
         
         Lead savedLead = leadRepository.save(lead);
+
+        // Recalculate lead score
+        leadScoringService.recalculateScore(savedLead);
+
+        // Trigger workflow events: LEAD_UPDATED
+        Map<String, Object> data = new HashMap<>();
+        data.put("leadId", savedLead.getLeadId());
+        data.put("leadName", savedLead.getLeadName());
+        data.put("leadEmail", savedLead.getLeadEmail());
+        data.put("phone", savedLead.getPhone());
+        data.put("isVerified", savedLead.getIsVerified());
+
+        WorkflowExecutionEngine.WorkflowEventContext ctx =
+                new WorkflowExecutionEngine.WorkflowEventContext(
+                        savedLead.getOrganization().getOrgId(),
+                        savedLead.getMember().getMemberId(),
+                        WorkflowEventType.LEAD_UPDATED,
+                        "LEAD",
+                        savedLead.getLeadId(),
+                        data
+                );
+        workflowExecutionEngine.handleEvent(ctx);
+
         return convertToDto(savedLead);
     }
     
@@ -120,6 +188,29 @@ public class LeadService {
         
         lead.setIsVerified(isVerified);
         Lead savedLead = leadRepository.save(lead);
+
+        // Recalculate lead score
+        leadScoringService.recalculateScore(savedLead);
+
+        // Trigger workflow events: LEAD_UPDATED (verification change)
+        Map<String, Object> data = new HashMap<>();
+        data.put("leadId", savedLead.getLeadId());
+        data.put("leadName", savedLead.getLeadName());
+        data.put("leadEmail", savedLead.getLeadEmail());
+        data.put("phone", savedLead.getPhone());
+        data.put("isVerified", savedLead.getIsVerified());
+
+        WorkflowExecutionEngine.WorkflowEventContext ctx =
+                new WorkflowExecutionEngine.WorkflowEventContext(
+                        savedLead.getOrganization().getOrgId(),
+                        savedLead.getMember().getMemberId(),
+                        WorkflowEventType.LEAD_UPDATED,
+                        "LEAD",
+                        savedLead.getLeadId(),
+                        data
+                );
+        workflowExecutionEngine.handleEvent(ctx);
+
         return convertToDto(savedLead);
     }
 
@@ -147,6 +238,10 @@ public class LeadService {
             lead.getLeadEmail(),
             lead.getPhone(),
             lead.getIsVerified(),
+            lead.getSource(),
+            lead.getCompanySize(),
+            lead.getScore(),
+            lead.getQualityLabel(),
             lead.getOrganization().getOrgId(),
             lead.getMember().getMemberId(),
             lead.getMember().getName(),

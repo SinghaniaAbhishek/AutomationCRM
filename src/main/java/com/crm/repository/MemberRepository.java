@@ -15,7 +15,7 @@ import java.util.Optional;
 public interface MemberRepository extends JpaRepository<Member, Long> {
     Optional<Member> findByEmail(String email);
     
-    @Query("SELECT m FROM Member m LEFT JOIN FETCH m.role LEFT JOIN FETCH m.organization WHERE m.email = :email")
+    @Query("SELECT m FROM Member m LEFT JOIN FETCH m.role LEFT JOIN FETCH m.organization WHERE LOWER(m.email) = LOWER(:email)")
     Optional<Member> findByEmailWithRoleAndOrganization(@Param("email") String email);
     
     @Query("SELECT m FROM Member m LEFT JOIN FETCH m.role LEFT JOIN FETCH m.organization WHERE m.organization = :organization")
@@ -31,7 +31,7 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
                    "FROM members m " +
                    "LEFT JOIN organizations o ON m.org_id = o.org_id " +
                    "LEFT JOIN roles r ON m.role_id = r.role_id " +
-                   "WHERE m.email = :email", nativeQuery = true)
+                   "WHERE LOWER(m.email) = LOWER(:email)", nativeQuery = true)
     Optional<Object[]> findUserDataForAuth(@Param("email") String email);
     
     boolean existsByEmail(String email);

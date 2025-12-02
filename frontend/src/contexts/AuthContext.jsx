@@ -38,7 +38,8 @@ export function AuthProvider({ children }) {
         return { success: false, error: 'Password must be at least 6 characters long' };
       }
 
-      const loginData = { email: email.trim(), password };
+  // normalize email to avoid case / trailing-space mismatch with backend
+  const loginData = { email: email.trim().toLowerCase(), password };
 
       const response = await api.post('/auth/login', loginData);
 
@@ -59,7 +60,26 @@ export function AuthProvider({ children }) {
       return { success: true };
     } catch (error) {
       console.error('Login error:', error);
-      return { success: false, error: error.response?.data?.message || 'Login failed' };
+
+      // Try to extract a meaningful error message from backend / network layer
+      let message = 'Login failed';
+      const data = error.response?.data;
+
+      if (typeof data === 'string') {
+        // Backend returned plain string like "Authentication failed: Invalid password"
+        message = data;
+      } else if (data?.detail) {
+        message = data.detail;
+      } else if (data?.message) {
+        message = data.message;
+      } else if (data?.title || data?.error) {
+        message = data.title || data.error;
+      } else if (error.userMessage) {
+        // Set in api interceptor for network/CORS issues
+        message = error.userMessage;
+      }
+
+      return { success: false, error: message };
     }
   };
 
@@ -86,12 +106,45 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const hasRole = (roleName) => {
+    if (!user || !user.role) return false;
+    return user.role === roleName;
+  };
+
+  const hasPermission = (permissionName) => {
+    if (!user) return false;
+    if (user.role === 'Admin') return true;
+
+    // Simple built-in mapping until backend RBAC permissions are fully wired into the token
+    const managerPerms = [
+      'VIEW_DASHBOARD',
+      'VIEW_ANALYTICS',
+      'MANAGE_WORKFLOW',
+      'ASSIGN_TICKET',
+    ];
+    const salesRepPerms = [
+      'CREATE_LEAD',
+      'UPDATE_LEAD',
+      'VIEW_DASHBOARD',
+      'VIEW_ANALYTICS',
+    ];
+    const userPerms = ['VIEW_DASHBOARD'];
+
+    const role = user.role;
+    if (role === 'Manager') return managerPerms.includes(permissionName);
+    if (role === 'Sales Rep') return salesRepPerms.includes(permissionName);
+    if (role === 'User') return userPerms.includes(permissionName);
+    return false;
+  };
+
   const value = {
     user,
     login,
     register,
     logout,
     loading,
+    hasRole,
+    hasPermission,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

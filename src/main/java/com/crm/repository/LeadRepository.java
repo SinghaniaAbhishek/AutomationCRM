@@ -27,16 +27,12 @@ public interface LeadRepository extends JpaRepository<Lead, Long> {
     @Query("SELECT l FROM Lead l LEFT JOIN FETCH l.organization LEFT JOIN FETCH l.member WHERE l.leadId = :leadId")
     Lead findByIdWithRelations(@Param("leadId") Long leadId);
 
-    @Query("""
-    SELECT 
-        YEAR(l.createdAt) AS year,
-        MONTH(l.createdAt) AS month,
-        COUNT(l.id) AS leadCount
-    FROM Lead l
-    WHERE l.organization = :organization
-    GROUP BY YEAR(l.createdAt), MONTH(l.createdAt)
-    ORDER BY YEAR(l.createdAt), MONTH(l.createdAt)
-""")
-List<Object[]> findMonthlyLeadSummaryByOrganization(@Param("organization") Organization organization);
+    @Query("SELECT EXTRACT(YEAR FROM l.createdAt) AS year, " +
+           "EXTRACT(MONTH FROM l.createdAt) AS month, " +
+           "COUNT(l) AS leadCount " +
+           "FROM Lead l WHERE l.organization = :organization " +
+           "GROUP BY EXTRACT(YEAR FROM l.createdAt), EXTRACT(MONTH FROM l.createdAt) " +
+           "ORDER BY year, month")
+    List<Object[]> findMonthlyLeadSummaryByOrganization(@Param("organization") Organization organization);
 
 }

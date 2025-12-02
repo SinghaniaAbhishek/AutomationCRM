@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext.jsx';
 import { 
   Mail, 
   Lock, 
@@ -21,6 +23,9 @@ function Login() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [notification, setNotification] = useState({ show: false, message: '', type: '' });
+
+  const navigate = useNavigate();
+  const { login } = useAuth();
 
   const showNotification = (message, type = 'error') => {
     setNotification({ show: true, message, type });
@@ -80,13 +85,31 @@ function Login() {
     
     setLoading(true);
 
-    setTimeout(() => {
+    try {
+      const result = await login(formData.email, formData.password);
+
+      if (!result.success) {
+        setLoading(false);
+        const errorMessage = result.error || 'Login failed. Please try again.';
+        setErrors((prev) => ({ ...prev, general: errorMessage }));
+        showNotification(errorMessage);
+        return;
+      }
+
       showNotification('Welcome back!', 'success');
       setLoading(false);
+
+      // After successful login, redirect to dashboard route ('/')
       setTimeout(() => {
-        window.location.href = '/';
+        navigate('/', { replace: true });
       }, 1500);
-    }, 2000);
+    } catch (error) {
+      console.error('Unexpected login error:', error);
+      setLoading(false);
+      const fallbackMessage = 'Something went wrong during login. Please try again.';
+      setErrors((prev) => ({ ...prev, general: fallbackMessage }));
+      showNotification(fallbackMessage);
+    }
   };
 
   const features = [

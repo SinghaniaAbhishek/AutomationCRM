@@ -34,6 +34,18 @@ public class Lead {
     
     @Column(name = "is_verified", nullable = false)
     private Boolean isVerified = false;
+
+    @Column(name = "lead_source", length = 50)
+    private String source;
+
+    @Column(name = "company_size")
+    private Integer companySize;
+
+    @Column(name = "score")
+    private Integer score;
+
+    @Column(name = "quality_label", length = 20)
+    private String qualityLabel;
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "org_id", nullable = false)
@@ -113,6 +125,38 @@ public class Lead {
     
     public void setIsVerified(Boolean isVerified) {
         this.isVerified = isVerified;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public Integer getCompanySize() {
+        return companySize;
+    }
+
+    public void setCompanySize(Integer companySize) {
+        this.companySize = companySize;
+    }
+
+    public Integer getScore() {
+        return score;
+    }
+
+    public void setScore(Integer score) {
+        this.score = score;
+    }
+
+    public String getQualityLabel() {
+        return qualityLabel;
+    }
+
+    public void setQualityLabel(String qualityLabel) {
+        this.qualityLabel = qualityLabel;
     }
     
     public Organization getOrganization() {

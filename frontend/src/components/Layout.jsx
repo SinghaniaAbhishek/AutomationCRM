@@ -10,9 +10,13 @@ import {
   Calendar,  
   LogOut, 
   Menu, 
-  X
+  X,
+  Settings,
+  BarChart3,
+  LifeBuoy
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import NotificationBell from './NotificationBell.jsx';
 
 
 function Layout({ children }) {
@@ -39,6 +43,9 @@ function Layout({ children }) {
     { name: 'Accounts', href: '/accounts', icon: Building2 },
     { name: 'Deals', href: '/deals', icon: HandHeart },
     { name: 'Activities', href: '/activities', icon: Calendar },
+    { name: 'Tickets', href: '/tickets', icon: LifeBuoy },
+    { name: 'Workflows', href: '/workflows', icon: Settings },
+    { name: 'Analytics', href: '/analytics', icon: BarChart3 },
   ];
 
   const adminNavigation = [
@@ -223,7 +230,7 @@ function Layout({ children }) {
               </div>
             </div>
 
-            {/* Top-right user info + logout */}
+            {/* Top-right user info + notifications + logout */}
             {user && (
               <div className="flex items-center space-x-3">
                 <div className="hidden sm:flex items-center space-x-2">
@@ -243,6 +250,8 @@ function Layout({ children }) {
                     )}
                   </div>
                 </div>
+                {/* In-app notifications */}
+                <NotificationBell />
                 <button
                   onClick={handleLogout}
                   className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 border border-gray-200 hover:bg-gray-100 hover:text-text transition-all duration-150"
