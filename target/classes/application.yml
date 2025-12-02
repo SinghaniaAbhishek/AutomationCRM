@@ -22,7 +22,7 @@ spring:
           writetimeout: 5000
   
   datasource:
-    url: jdbc:postgresql://localhost:5432/vertexcrm
+    url: jdbc:postgresql://localhost:5432/crmdb
     username: postgres
     password: root
     driver-class-name: org.postgresql.Driver

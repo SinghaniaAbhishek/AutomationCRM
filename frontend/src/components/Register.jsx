@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import api from '../services/api.js';
 import { 
   Building2, 
   User, 
@@ -28,6 +30,7 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [notification, setNotification] = useState({ show: false, message: '', type: '' });
+  const navigate = useNavigate();
 
   const showNotification = (message, type = 'error') => {
     setNotification({ show: true, message, type });
@@ -56,13 +59,51 @@ function Register() {
 
     setLoading(true);
 
-    setTimeout(() => {
+    try {
+      console.log('[Register] Starting registration...');
+      console.log('[Register] Sending registration data:', {
+        orgName: formData.orgName,
+        orgEmail: formData.orgEmail,
+        adminName: formData.adminName,
+        adminEmail: formData.adminEmail
+      });
+
+      const response = await api.post('/auth/register', {
+        orgName: formData.orgName,
+        orgEmail: formData.orgEmail,
+        adminName: formData.adminName,
+        adminEmail: formData.adminEmail,
+        adminPassword: formData.adminPassword
+      });
+
+      console.log('[Register] Registration successful:', response.data);
       showNotification('Organization created successfully! Redirecting to login...', 'success');
+      
       setLoading(false);
+      
       setTimeout(() => {
-        window.location.href = '/login';
+        navigate('/login', { replace: true });
       }, 1500);
-    }, 2000);
+    } catch (error) {
+      console.error('[Register] Registration error:', error);
+      setLoading(false);
+      
+      let errorMessage = 'Registration failed. Please try again.';
+      
+      if (error.response?.data) {
+        if (typeof error.response.data === 'string') {
+          errorMessage = error.response.data;
+        } else if (error.response.data.message) {
+          errorMessage = error.response.data.message;
+        } else if (error.response.data.detail) {
+          errorMessage = error.response.data.detail;
+        }
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      showNotification(errorMessage);
+    }
   };
 
   const nextStep = () => {
