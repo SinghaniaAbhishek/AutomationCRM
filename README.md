@@ -386,42 +386,6 @@ curl -X POST http://localhost:8090/api/auth/register \
 
 ---
 
-## 🔧 Configuration
-
-### Backend Configuration (src/main/resources/application.yml)
-
-```yaml
-spring:
-  application:
-    name: multi-tenant-crm
-  datasource:
-    url: jdbc:postgresql://localhost:5432/crmdb
-    username: postgres
-    password: root
-    hikari:
-      maximum-pool-size: 10
-  jpa:
-    hibernate:
-      ddl-auto: update
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
-
-server:
-  port: 8090
-  servlet:
-    context-path: /api
-
-jwt:
-  secret: your-secret-key-change-in-production
-  expiration: 86400000
-
-logging:
-  level:
-    root: INFO
-    com.crm: DEBUG
-```
 
 ### Frontend Configuration (frontend/vite.config.js)
 
