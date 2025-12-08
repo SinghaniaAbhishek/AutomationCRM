@@ -508,16 +508,6 @@ taskkill /PID <PID> /F
 npm run dev
 ```
 
-### Database Issues
-
-#### Cannot Connect to PostgreSQL
-```bash
-# Test connection
-psql -U postgres
-
-# If connection fails, ensure PostgreSQL service is running
-# On Windows: Check Services > PostgreSQL
-```
 
 #### Table Already Exists Error
 ```bash
